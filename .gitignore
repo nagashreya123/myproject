@@ -43,3 +43,11 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# TLS private keys
+tls.key
+*.key
+*.crt
+
+# Kubernetes secrets
+k8s/secret.yaml
