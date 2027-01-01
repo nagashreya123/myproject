@@ -77,3 +77,30 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
+
+  deploy-to-minikube:
+    name: Deploy to Minikube
+    needs: build-and-push
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Kubernetes connection
+        run: kubectl get nodes
+
+      - name: Deploy using Helm
+        run: |
+          helm upgrade notes ./helm/springboot-app `
+            --reuse-values `
+            --set image.repository=ghcr.io/${{ github.repository }} `
+            --set-string image.tag=${{ github.sha }} `
+            --set image.pullPolicy=IfNotPresent
+
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/notes-springboot-app --timeout=180s
